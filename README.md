@@ -47,7 +47,7 @@ Inter-college event registration, signed QR pass generation, volunteer check-in 
    ```powershell
    uvicorn app.main:app --reload
    ```
-   Open `[http://127.0.0.1:8000/](http://127.0.0.1:8000/)` in your browser (`GET /health` returns `{"status":"ok"}`).
+   Open `http://127.0.0.1:8000/` in your browser (`GET /health` returns `{"status":"ok"}`).
 
 ## Running Tests
 
