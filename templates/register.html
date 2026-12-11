@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Registration</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --sage: #4A6B5D;
+      --sage-soft: #EEF2EE;
+      --text: #1E2421;
+      --muted: #5F6B65;
+      --line: #D4DBD6;
+      --err-text: #9E3B33;
+      --err-bg: #F9ECEA;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 24px 64px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 28px 0 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 48px;
+      font-size: 14px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+
+    nav a:hover {
+      color: var(--sage);
+    }
+
+    nav a.active {
+      color: var(--sage);
+      text-decoration: underline;
+      text-underline-offset: 6px;
+      text-decoration-thickness: 1.5px;
+    }
+
+    nav a.staff-link {
+      margin-left: auto;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--muted);
+      margin: 0 0 36px;
+      line-height: 1.5;
+    }
+
+    .field {
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      padding: 10px 2px;
+      font-size: 16px;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid var(--line);
+      border-radius: 0;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    select:focus,
+    input:focus {
+      border-bottom-color: var(--sage);
+    }
+
+    button {
+      margin-top: 12px;
+      width: 100%;
+      padding: 14px 20px;
+      background-color: var(--sage);
+      color: #FAF9F6;
+      border: none;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .err-banner {
+      margin-top: 20px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--err-bg);
+      color: var(--err-text);
+      font-size: 14px;
+      display: none;
+    }
+
+    .pass-card {
+      margin-top: 36px;
+      padding-top: 28px;
+      border-top: 1px solid var(--line);
+      display: none;
+    }
+
+    .pass-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sage);
+      margin-bottom: 6px;
+    }
+
+    .pass-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .pass-meta {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 0 20px;
+    }
+
+    .qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .qr-wrap img {
+      width: 196px;
+      height: 196px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px;
+      background: #FFFFFF;
+    }
+
+    .download-link {
+      display: inline-block;
+      padding: 9px 16px;
+      background: var(--sage-soft);
+      color: var(--sage);
+      text-decoration: none;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .download-link:hover {
+      opacity: 0.85;
+    }
+
+    .token-box {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="/" class="active">Register</a>
+      <a href="/login" class="staff-link">Staff Sign In</a>
+    </nav>
+
+    <h1>Event Registration</h1>
+    <p class="subtitle">Select an open event and enter your details to generate your entry pass.</p>
+
+    <form id="registerForm">
+      <div class="field">
+        <label for="eventSelect">Select Event</label>
+        <select id="eventSelect" required>
+          <option value="" disabled selected>Loading events...</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" required />
+      </div>
+
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" required />
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" required />
+      </div>
+
+      <div class="field">
+        <label for="college">College / Organization</label>
+        <input type="text" id="college" required />
+      </div>
+
+      <div class="field">
+        <label for="regNo">College / Participant ID</label>
+        <input type="text" id="regNo" required />
+      </div>
+
+      <button type="submit" id="submitBtn">Get Entry Pass</button>
+    </form>
+
+    <div id="errBanner" class="err-banner"></div>
+
+    <div id="passCard" class="pass-card">
+      <div class="pass-badge">Pass Confirmed</div>
+      <h2 id="passEventTitle" class="pass-title"></h2>
+      <p id="passStudentMeta" class="pass-meta"></p>
+
+      <div class="qr-wrap">
+        <img id="qrImage" src="" alt="Event Entry QR Code" />
+        <a id="downloadQrBtn" href="" download="event_pass.png" class="download-link">Download QR Pass</a>
+      </div>
+
+      <div id="tokenText" class="token-box"></div>
+    </div>
+  </div>
+
+  <script>
+    const eventSelect = document.getElementById("eventSelect");
+    const registerForm = document.getElementById("registerForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const errBanner = document.getElementById("errBanner");
+
+    const passCard = document.getElementById("passCard");
+    const passEventTitle = document.getElementById("passEventTitle");
+    const passStudentMeta = document.getElementById("passStudentMeta");
+    const qrImage = document.getElementById("qrImage");
+    const downloadQrBtn = document.getElementById("downloadQrBtn");
+    const tokenText = document.getElementById("tokenText");
+
+    function showError(msg) {
+      errBanner.textContent = msg;
+      errBanner.style.display = "block";
+    }
+
+    function clearError() {
+      errBanner.style.display = "none";
+      errBanner.textContent = "";
+    }
+
+    async function loadEvents() {
+      try {
+        const res = await fetch("/events");
+        if (!res.ok) throw new Error("Failed to load events.");
+        const events = await res.json();
+
+        eventSelect.innerHTML = "";
+        if (!events.length) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.disabled = true;
+          opt.selected = true;
+          opt.textContent = "No events open right now";
+          eventSelect.appendChild(opt);
+          submitBtn.disabled = true;
+          return;
+        }
+
+        const promptOpt = document.createElement("option");
+        promptOpt.value = "";
+        promptOpt.disabled = true;
+        promptOpt.selected = true;
+        promptOpt.textContent = "Select an event...";
+        eventSelect.appendChild(promptOpt);
+
+        events.forEach(ev => {
+          const remaining = Math.max(0, ev.capacity - ev.registered_count);
+          const opt = document.createElement("option");
+          opt.value = ev.id;
+          opt.textContent = remaining > 0
+            ? `${ev.title} (${remaining} of ${ev.capacity} seats left)`
+            : `${ev.title} (Full)`;
+          if (remaining === 0) opt.disabled = true;
+          eventSelect.appendChild(opt);
+        });
+      } catch (err) {
+        eventSelect.innerHTML = `<option value="" disabled selected>Could not load events</option>`;
+        submitBtn.disabled = true;
+        showError(err.message);
+      }
+    }
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+      passCard.style.display = "none";
+
+      const eventId = eventSelect.value;
+      if (!eventId) {
+        showError("Please select an event first.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Generating Pass...";
+
+      try {
+        const res = await fetch(`/events/${eventId}/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            full_name: document.getElementById("fullName").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            college: document.getElementById("college").value.trim(),
+            reg_no: document.getElementById("regNo").value.trim()
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const detail = Array.isArray(data.detail)
+            ? data.detail.map(d => d.msg).join(", ")
+            : (data.detail || "Registration failed.");
+          showError(detail);
+          return;
+        }
+
+        passEventTitle.textContent = data.event_title;
+        passStudentMeta.textContent = `${data.full_name} · ${data.college} · ${data.reg_no}`;
+        qrImage.src = data.qr_url;
+        downloadQrBtn.href = data.qr_url;
+        downloadQrBtn.download = `${data.reg_no}_pass.png`;
+        tokenText.textContent = `Token: ${data.ticket_token}`;
+        passCard.style.display = "block";
+
+        await loadEvents();
+        eventSelect.value = eventId;
+      } catch (err) {
+        showError(`Network error: ${err.message}`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Get Entry Pass";
+      }
+    });
+
+    loadEvents();
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+
+# Local SQLite database & environment files
+data/
+*.db
+*.sqlite3
+.env
+
+# Editor / OS junk
+.DS_Store
+Thumbs.db

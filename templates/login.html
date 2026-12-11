@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Access & Sign In — Event Check-In</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --sage: #4A6B5D;
+      --sage-soft: #EEF2EE;
+      --text: #1E2421;
+      --muted: #5F6B65;
+      --line: #D4DBD6;
+      --err-text: #9E3B33;
+      --err-bg: #F9ECEA;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 24px 64px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    nav {
+      display: flex;
+      gap: 24px;
+      padding: 28px 0 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 44px;
+      font-size: 14px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      color: var(--sage);
+    }
+
+    nav a.active {
+      color: var(--sage);
+      text-decoration: underline;
+      text-underline-offset: 6px;
+      text-decoration-thickness: 1.5px;
+    }
+
+    .student-box {
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--sage-soft);
+      margin-bottom: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .student-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .student-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .student-btn {
+      display: inline-block;
+      padding: 10px 16px;
+      background: var(--sage);
+      color: #FAF9F6;
+      text-decoration: none;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .student-btn:hover {
+      opacity: 0.9;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 28px;
+    }
+
+    .field {
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 2px;
+      font-size: 16px;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid var(--line);
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus {
+      border-bottom-color: var(--sage);
+    }
+
+    button[type="submit"] {
+      margin-top: 8px;
+      width: 100%;
+      padding: 14px 20px;
+      background-color: var(--sage);
+      color: #FAF9F6;
+      border: none;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    button[type="submit"]:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    button[type="submit"]:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .err-banner {
+      margin-top: 18px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--err-bg);
+      color: var(--err-text);
+      font-size: 14px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="/">Student Registration</a>
+      <a href="/login" class="active">Staff Sign In</a>
+    </nav>
+
+    <div class="student-box">
+      <div>
+        <div class="student-title">Attending as a Student?</div>
+        <p class="student-desc">No login needed - register for an event and get your QR pass.</p>
+      </div>
+      <a href="/" class="student-btn">Register Here</a>
+    </div>
+
+    <h1>Staff Sign In</h1>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" autocomplete="username" required />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="current-password" required />
+      </div>
+
+      <button type="submit" id="submitBtn">Sign In</button>
+    </form>
+
+    <div id="errBanner" class="err-banner"></div>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById("loginForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const errBanner = document.getElementById("errBanner");
+    const params = new URLSearchParams(window.location.search);
+    const explicitNext = params.get("next");
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBanner.style.display = "none";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing in...";
+
+      try {
+        const res = await fetch("/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: document.getElementById("username").value.trim(),
+            password: document.getElementById("password").value
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          errBanner.textContent = data.detail || "Invalid username or password.";
+          errBanner.style.display = "block";
+          return;
+        }
+
+        const defaultTarget = data.role === "volunteer" ? "/scan" : "/admin";
+        window.location.href = explicitNext || defaultTarget;
+      } catch (err) {
+        errBanner.textContent = `Network error: ${err.message}`;
+        errBanner.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign In";
+      }
+    });
+  </script>
+</body>
+</html>

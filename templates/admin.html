@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Event Management & Roster</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --sage: #4A6B5D;
+      --sage-soft: #EEF2EE;
+      --text: #1E2421;
+      --muted: #5F6B65;
+      --line: #D4DBD6;
+      --err-text: #9E3B33;
+      --err-bg: #F9ECEA;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 24px 72px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    nav {
+      display: flex;
+      gap: 24px;
+      padding: 28px 0 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 44px;
+      font-size: 14px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+
+    nav a:hover {
+      color: var(--sage);
+    }
+
+    nav a.active {
+      color: var(--sage);
+      text-decoration: underline;
+      text-underline-offset: 6px;
+      text-decoration-thickness: 1.5px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 32px;
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0 0 18px;
+    }
+
+    .create-form {
+      max-width: 460px;
+      margin-bottom: 48px;
+    }
+
+    .field {
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px 2px;
+      font-size: 16px;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid var(--line);
+      border-radius: 0;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-bottom-color: var(--sage);
+    }
+
+    button.primary-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 14px 20px;
+      background-color: var(--sage);
+      color: #FAF9F6;
+      border: none;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    button.primary-btn:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    button.primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .banner {
+      margin-top: 16px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .banner.err {
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .banner.ok {
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+
+    .events-section {
+      padding-top: 32px;
+      border-top: 1px solid var(--line);
+    }
+
+    .event-row {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .event-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .event-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .event-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill-action {
+      display: inline-block;
+      padding: 8px 14px;
+      background: var(--sage-soft);
+      color: var(--sage);
+      text-decoration: none;
+      border: none;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill-action:hover {
+      opacity: 0.85;
+    }
+
+    .pill-action.danger {
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .roster-panel {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      display: none;
+    }
+
+    .roster-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .roster-controls {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .roster-controls input {
+      flex: 1 1 240px;
+      font-size: 14px;
+      padding: 8px 2px;
+    }
+
+    .roster-controls select {
+      flex: 0 0 160px;
+      font-size: 14px;
+      padding: 8px 2px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .status-yes {
+      color: var(--sage);
+      font-weight: 600;
+    }
+
+    .status-no {
+      color: var(--muted);
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 16px 0 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="/">Register</a>
+      <a href="/scan">Check-In</a>
+      <a href="/admin" class="active">Admin</a>
+      <a href="/logout" style="margin-left: auto;">Log Out</a>
+    </nav>
+
+    <h1>Event Management</h1>
+
+    <form id="createEventForm" class="create-form">
+      <h2>Create Event</h2>
+
+      <div class="field">
+        <label for="eventTitle">Event Title</label>
+        <input type="text" id="eventTitle" required />
+      </div>
+
+      <div class="field">
+        <label for="eventCapacity">Capacity</label>
+        <input type="number" id="eventCapacity" min="1" max="10000" required />
+      </div>
+
+      <button type="submit" id="createBtn" class="primary-btn">Create Event</button>
+      <div id="formBanner" class="banner"></div>
+    </form>
+
+    <div class="events-section">
+      <h2>Events</h2>
+      <div id="eventsList">
+        <p class="empty-msg">Loading events...</p>
+      </div>
+
+      <div id="rosterPanel" class="roster-panel">
+        <div class="roster-header">
+          <div>
+            <h2 id="rosterTitle" style="margin: 0 0 4px;">Roster</h2>
+            <div id="rosterSummary" class="event-meta"></div>
+          </div>
+          <button type="button" id="closeRosterBtn" class="pill-action">Close Roster</button>
+        </div>
+
+        <div class="roster-controls">
+          <input type="text" id="rosterSearch" placeholder="Search by name, college, ID, email, or phone..." />
+          <select id="rosterFilter">
+            <option value="all">All Attendees</option>
+            <option value="checked_in">Checked In</option>
+            <option value="pending">Not Checked In</option>
+          </select>
+        </div>
+
+        <div id="rosterTableWrap" class="table-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const createEventForm = document.getElementById("createEventForm");
+    const createBtn = document.getElementById("createBtn");
+    const formBanner = document.getElementById("formBanner");
+    const eventsList = document.getElementById("eventsList");
+
+    const rosterPanel = document.getElementById("rosterPanel");
+    const rosterTitle = document.getElementById("rosterTitle");
+    const rosterSummary = document.getElementById("rosterSummary");
+    const closeRosterBtn = document.getElementById("closeRosterBtn");
+    const rosterSearch = document.getElementById("rosterSearch");
+    const rosterFilter = document.getElementById("rosterFilter");
+    const rosterTableWrap = document.getElementById("rosterTableWrap");
+
+    let activeRosterEventId = null;
+    let activeAttendees = [];
+
+    function showBanner(type, msg) {
+      formBanner.className = `banner ${type}`;
+      formBanner.textContent = msg;
+      formBanner.style.display = "block";
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderRosterRows() {
+      const query = rosterSearch.value.trim().toLowerCase();
+      const statusFilter = rosterFilter.value;
+
+      const filtered = activeAttendees.filter((person) => {
+        if (statusFilter === "checked_in" && !person.checked_in) return false;
+        if (statusFilter === "pending" && person.checked_in) return false;
+        if (!query) return true;
+
+        return (
+          person.full_name.toLowerCase().includes(query) ||
+          person.college.toLowerCase().includes(query) ||
+          person.participant_id.toLowerCase().includes(query) ||
+          person.email.toLowerCase().includes(query) ||
+          person.phone.toLowerCase().includes(query)
+        );
+      });
+
+      if (!filtered.length) {
+        rosterTableWrap.innerHTML = `<p class="empty-msg">No matching registrations found.</p>`;
+        return;
+      }
+
+      const rowsHtml = filtered
+        .map((p, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(p.full_name)}</strong></td>
+            <td>${escapeHtml(p.college || "—")}</td>
+            <td>${escapeHtml(p.participant_id)}</td>
+            <td>${escapeHtml(p.email)}</td>
+            <td>${escapeHtml(p.phone || "—")}</td>
+            <td>
+              <span class="${p.checked_in ? "status-yes" : "status-no"}">
+                ${p.checked_in ? "Checked In" : "Pending"}
+              </span>
+            </td>
+            <td>${escapeHtml(p.checked_in_at_ist || "—")}</td>
+          </tr>
+        `)
+        .join("");
+
+      rosterTableWrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>College</th>
+              <th>ID / Pass</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Check-In Time (IST)</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    async function openRoster(eventId) {
+      activeRosterEventId = eventId;
+      rosterPanel.style.display = "block";
+      rosterTitle.textContent = "Roster";
+      rosterSummary.textContent = "Loading roster...";
+      rosterTableWrap.innerHTML = "";
+      rosterSearch.value = "";
+      rosterFilter.value = "all";
+
+      try {
+        const res = await fetch(`/events/${eventId}/registrations`);
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = "/login?next=/admin";
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          rosterSummary.textContent = data.detail || "Could not load roster.";
+          return;
+        }
+
+        activeAttendees = data.attendees || [];
+        rosterTitle.textContent = "Roster";
+        rosterSummary.textContent = `${data.registered_count} registered · ${data.checked_in_count} checked in · ${data.capacity} capacity`;
+        renderRosterRows();
+      } catch (err) {
+        rosterSummary.textContent = `Network error: ${err.message}`;
+      }
+    }
+
+    async function toggleRegistration(eventId) {
+      try {
+        const res = await fetch(`/events/${eventId}/toggle-registration`, { method: "POST" });
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = "/login?next=/admin";
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showBanner("err", data.detail || "Could not update registration status.");
+          return;
+        }
+        showBanner("ok", `Registration ${data.is_open ? "reopened" : "closed"} for "${data.title}".`);
+        await loadEvents();
+      } catch (err) {
+        showBanner("err", `Network error: ${err.message}`);
+      }
+    }
+
+    async function deleteEvent(eventId, title) {
+      if (!confirm(`Delete "${title}" and all its registrations?`)) return;
+      try {
+        const res = await fetch(`/events/${eventId}`, { method: "DELETE" });
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = "/login?next=/admin";
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showBanner("err", data.detail || "Could not delete event.");
+          return;
+        }
+        if (activeRosterEventId === eventId) {
+          activeRosterEventId = null;
+          activeAttendees = [];
+          rosterPanel.style.display = "none";
+        }
+        showBanner("ok", `Deleted "${title}".`);
+        await loadEvents();
+      } catch (err) {
+        showBanner("err", `Network error: ${err.message}`);
+      }
+    }
+
+    async function loadEvents() {
+      try {
+        const res = await fetch("/events");
+        if (!res.ok) throw new Error("Failed to load events.");
+        const events = await res.json();
+
+        if (!events.length) {
+          eventsList.innerHTML = `<p class="empty-msg">No events created yet. Create one above to get started.</p>`;
+          return;
+        }
+
+        eventsList.innerHTML = events
+          .map((ev) => `
+            <div class="event-row">
+              <div>
+                <div class="event-title">${escapeHtml(ev.title)}</div>
+                <div class="event-meta">
+                  ID #${ev.id} &middot; ${ev.registered_count} / ${ev.capacity} registered &middot; ${ev.checked_in_count} checked in &middot; ${ev.is_open ? "Open" : "Closed"}
+                </div>
+              </div>
+              <div class="event-actions">
+                <button type="button" class="pill-action" onclick="openRoster(${ev.id})">View Roster</button>
+                <a class="pill-action" href="/events/${ev.id}/export.csv">Export CSV</a>
+                <button type="button" class="pill-action" onclick="toggleRegistration(${ev.id})">
+                  ${ev.is_open ? "Close Registration" : "Reopen Registration"}
+                </button>
+                <button type="button" class="pill-action danger" onclick="deleteEvent(${ev.id}, '${escapeHtml(ev.title).replace(/'/g, "\\'")}')">
+                  Delete Event
+                </button>
+              </div>
+            </div>
+          `)
+          .join("");
+      } catch (err) {
+        eventsList.innerHTML = `<p class="empty-msg">Error: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    createEventForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      formBanner.style.display = "none";
+      createBtn.disabled = true;
+      createBtn.textContent = "Creating...";
+
+      try {
+        const res = await fetch("/events", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: document.getElementById("eventTitle").value.trim(),
+            capacity: Number(document.getElementById("eventCapacity").value)
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const detail = Array.isArray(data.detail)
+            ? data.detail.map(d => d.msg).join(", ")
+            : (data.detail || "Could not create event.");
+          showBanner("err", detail);
+          return;
+        }
+
+        showBanner("ok", `Created "${data.title}" with capacity ${data.capacity}.`);
+        createEventForm.reset();
+        await loadEvents();
+      } catch (err) {
+        showBanner("err", `Network error: ${err.message}`);
+      } finally {
+        createBtn.disabled = false;
+        createBtn.textContent = "Create Event";
+      }
+    });
+
+    closeRosterBtn.addEventListener("click", () => {
+      activeRosterEventId = null;
+      activeAttendees = [];
+      rosterPanel.style.display = "none";
+    });
+
+    rosterSearch.addEventListener("input", renderRosterRows);
+    rosterFilter.addEventListener("change", renderRosterRows);
+
+    loadEvents();
+  </script>
+</body>
+</html>
